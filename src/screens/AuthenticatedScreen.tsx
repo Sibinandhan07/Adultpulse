@@ -23,11 +23,12 @@ type AuthenticatedScreenProps = {
   onOpenLearners: () => void;
   onOpenTrainers: () => void;
   onOpenCentres: () => void;
+  onOpenAttendance: () => void;
 };
 
 const navigationItems = ['Learners', 'Trainers', 'Learning Centres', 'Attendance', 'Progress', 'Courses', 'Reports', 'Profile'];
 
-export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres }: AuthenticatedScreenProps) {
+export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres, onOpenAttendance }: AuthenticatedScreenProps) {
   const { width } = useWindowDimensions();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState('');
@@ -107,6 +108,7 @@ export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrai
                   if (item === 'Learners') onOpenLearners();
                   else if (item === 'Trainers') onOpenTrainers();
                   else if (item === 'Learning Centres') onOpenCentres();
+                  else if (item === 'Attendance') onOpenAttendance();
                   else setSelected(item);
                 }}
                 style={styles.navigationCard}
