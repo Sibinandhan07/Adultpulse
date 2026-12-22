@@ -29,11 +29,12 @@ type AuthenticatedScreenProps = {
   onOpenProgress: () => void;
   onOpenActivities: () => void;
   onOpenGoals: () => void;
+  onOpenNotifications: () => void;
 };
 
-const navigationItems = ['Learners', 'Trainers', 'Learning Centres', 'Attendance', 'Attendance History', 'Assessments', 'Progress', 'Activities', 'Goals', 'Courses', 'Reports', 'Profile'];
+const navigationItems = ['Learners', 'Trainers', 'Learning Centres', 'Attendance', 'Attendance History', 'Assessments', 'Progress', 'Activities', 'Goals', 'Notifications', 'Courses', 'Reports', 'Profile'];
 
-export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres, onOpenAttendance, onOpenAttendanceHistory, onOpenAssessments, onOpenProgress, onOpenActivities, onOpenGoals }: AuthenticatedScreenProps) {
+export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres, onOpenAttendance, onOpenAttendanceHistory, onOpenAssessments, onOpenProgress, onOpenActivities, onOpenGoals, onOpenNotifications }: AuthenticatedScreenProps) {
   const { width } = useWindowDimensions();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState('');
@@ -119,6 +120,7 @@ export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrai
                   else if (item === 'Progress') onOpenProgress();
                   else if (item === 'Activities') onOpenActivities();
                   else if (item === 'Goals') onOpenGoals();
+                  else if (item === 'Notifications') onOpenNotifications();
                   else setSelected(item);
                 }}
                 style={styles.navigationCard}
