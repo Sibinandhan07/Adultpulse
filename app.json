@@ -31,6 +31,11 @@
           "backgroundColor": "#071B33"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c278b3a7-eb84-4598-a21d-8bc3e8eff09a"
+      }
+    }
   }
 }
