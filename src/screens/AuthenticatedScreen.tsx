@@ -21,11 +21,12 @@ type AuthenticatedScreenProps = {
   role: AppRole;
   onLogout: () => void;
   onOpenLearners: () => void;
+  onOpenTrainers: () => void;
 };
 
-const navigationItems = ['Learners', 'Attendance', 'Progress', 'Courses', 'Reports', 'Profile'];
+const navigationItems = ['Learners', 'Trainers', 'Attendance', 'Progress', 'Courses', 'Reports', 'Profile'];
 
-export function AuthenticatedScreen({ role, onLogout, onOpenLearners }: AuthenticatedScreenProps) {
+export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers }: AuthenticatedScreenProps) {
   const { width } = useWindowDimensions();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState('');
@@ -47,7 +48,7 @@ export function AuthenticatedScreen({ role, onLogout, onOpenLearners }: Authenti
     role === 'Adult Learner'
       ? ['Progress', 'Courses', 'Profile']
       : role === 'Trainer'
-        ? ['Learners', 'Attendance', 'Progress', 'Courses', 'Profile']
+        ? ['Learners', 'Trainers', 'Attendance', 'Progress', 'Courses', 'Profile']
         : navigationItems;
 
   const compact = width < 380;
@@ -101,7 +102,11 @@ export function AuthenticatedScreen({ role, onLogout, onOpenLearners }: Authenti
               <Pressable
                 accessibilityRole="button"
                 key={item}
-                onPress={() => item === 'Learners' ? onOpenLearners() : setSelected(item)}
+                onPress={() => {
+                  if (item === 'Learners') onOpenLearners();
+                  else if (item === 'Trainers') onOpenTrainers();
+                  else setSelected(item);
+                }}
                 style={styles.navigationCard}
               >
                 <Text style={styles.navigationTitle}>{item}</Text>

@@ -7,12 +7,13 @@ import { LearnersScreen } from './screens/LearnersScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
+import { TrainersScreen } from './screens/TrainersScreen';
 import { AppRole, getRole, logoutUser } from './services/auth';
 import { supabase } from './services/supabase';
 
 export default function App() {
   const [route, setRoute] = useState<
-    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'designSystem'
+    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'designSystem'
   >('splash');
   const [role, setRole] = useState<AppRole>('Adult Learner');
   const routeRef = useRef(route);
@@ -105,6 +106,7 @@ export default function App() {
         <AuthenticatedScreen
           role={role}
           onOpenLearners={() => setRoute('learners')}
+          onOpenTrainers={() => setRoute('trainers')}
           onLogout={async () => {
             await logoutUser();
             setRoute('welcome');
@@ -120,6 +122,16 @@ export default function App() {
     return (
       <>
         <LearnersScreen onBack={() => setRoute('authenticated')} />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
+
+  if (route === 'trainers') {
+    if (role === 'Adult Learner') return null;
+    return (
+      <>
+        <TrainersScreen onBack={() => setRoute('authenticated')} />
         <StatusBar style="dark" />
       </>
     );
