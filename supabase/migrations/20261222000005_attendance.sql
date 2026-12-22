@@ -31,6 +31,22 @@ alter table public.attendance
 create unique index if not exists attendance_learner_session_unique
   on public.attendance (learner_id, session_id);
 
+alter table public.attendance replica identity full;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'attendance'
+  ) then
+    alter publication supabase_realtime add table public.attendance;
+  end if;
+end;
+$$;
+
 alter table public.attendance enable row level security;
 
 drop policy if exists "Staff read attendance" on public.attendance;

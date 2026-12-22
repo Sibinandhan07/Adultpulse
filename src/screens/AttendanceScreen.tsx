@@ -19,6 +19,7 @@ import {
   saveAttendance,
 } from '../services/attendance';
 import { colors, radii, spacing, typography } from '../theme/tokens';
+import { supabase } from '../services/supabase';
 
 type AttendanceScreenProps = { onBack: () => void };
 
@@ -36,6 +37,18 @@ export function AttendanceScreen({ onBack }: AttendanceScreenProps) {
   const [records, setRecords] = useState<Record<string, AttendanceStatus>>({});
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [realtimeStatus, setRealtimeStatus] = useState<
+    'connecting' | 'live' | 'error' | 'closed'
+  >('connecting');
+
+  const refreshAttendance = async (targetSessionId: number) => {
+    setLoading(true);
+    const result = await listAttendance(targetSessionId);
+    setRecords(Object.fromEntries(result.data.map((record) => [record.learner_id, record.status])));
+    setError(result.error ?? '');
+    setLoading(false);
+  };
 
   useEffect(() => {
     void Promise.all([listLearningCentres(), listLearners()]).then(([centreResult, learnerResult]) => {
@@ -73,6 +86,59 @@ export function AttendanceScreen({ onBack }: AttendanceScreenProps) {
     });
   }, [sessionId]);
 
+  useEffect(() => {
+    if (!sessionId) return;
+    const realtimeClient = supabase;
+    if (!realtimeClient) return;
+
+    Promise.resolve().then(() => setRealtimeStatus('connecting'));
+    const channel = realtimeClient
+      .channel(`attendance-session-${sessionId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'attendance',
+          filter: `session_id=eq.${sessionId}`,
+        },
+        (payload) => {
+          const record =
+            (payload.new as { learner_id?: string; status?: AttendanceStatus } | null) ??
+            (payload.old as { learner_id?: string; status?: AttendanceStatus } | null);
+
+          if (payload.eventType === 'DELETE') {
+            if (record?.learner_id) {
+              setRecords((current) => {
+                const next = { ...current };
+                delete next[record.learner_id as string];
+                return next;
+              });
+            }
+            return;
+          }
+          if (record?.learner_id && record.status) {
+            setRecords((current) => ({
+              ...current,
+              [record.learner_id as string]: record.status as AttendanceStatus,
+            }));
+            setNotice('Live attendance update received.');
+          }
+        },
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') setRealtimeStatus('live');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          setRealtimeStatus('error');
+          setError('Real-time connection error. Attendance can still be saved and reloaded.');
+        } else if (status === 'CLOSED') setRealtimeStatus('closed');
+      });
+
+    return () => {
+      void realtimeClient.removeChannel(channel);
+    };
+  }, [sessionId]);
+
   const create = async () => {
     if (!centreId || sessionTitle.trim().length < 2) {
       setError('Select a learning centre and enter a session title.');
@@ -104,6 +170,7 @@ export function AttendanceScreen({ onBack }: AttendanceScreenProps) {
     else {
       setRecords((current) => ({ ...current, [learnerId]: status }));
       setNotice('Attendance saved.');
+      void refreshAttendance(sessionId);
     }
   };
 
@@ -129,6 +196,14 @@ export function AttendanceScreen({ onBack }: AttendanceScreenProps) {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+        {loading ? <Text style={styles.loading}>Loading attendance...</Text> : null}
+        <Text style={[
+          styles.realtime,
+          realtimeStatus === 'live' && styles.realtimeLive,
+          (realtimeStatus === 'error' || realtimeStatus === 'closed') && styles.realtimeError,
+        ]}>
+          Real-time: {realtimeStatus}
+        </Text>
 
         <Text style={styles.label}>Attendance date (YYYY-MM-DD)</Text>
         <TextInput style={styles.input} value={date} onChangeText={setDate} />
@@ -214,6 +289,10 @@ const styles = StyleSheet.create({
   backText: { ...typography.caption, color: colors.navy900 },
   error: { ...typography.label, color: colors.danger, backgroundColor: '#FFF0F2', borderRadius: radii.sm, padding: spacing.md },
   notice: { ...typography.label, color: colors.success, backgroundColor: '#EAF8F4', borderRadius: radii.sm, padding: spacing.md },
+  loading: { ...typography.caption, color: colors.navy800 },
+  realtime: { ...typography.caption, color: colors.slate500, textTransform: 'capitalize' },
+  realtimeLive: { color: colors.success },
+  realtimeError: { color: colors.danger },
   label: { ...typography.label, color: colors.navy900 },
   input: { minHeight: 52, borderWidth: 1, borderColor: colors.slate300, borderRadius: radii.md, backgroundColor: colors.white, paddingHorizontal: spacing.md, color: colors.navy950 },
   choices: { gap: spacing.sm, paddingVertical: spacing.xs },
