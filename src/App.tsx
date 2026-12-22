@@ -1,20 +1,60 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AuthenticatedScreen } from './screens/AuthenticatedScreen';
 import { DesignSystemScreen } from './screens/DesignSystemScreen';
 import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
+import { AppRole, getRole, logoutUser } from './services/auth';
+import { supabase } from './services/supabase';
 
 export default function App() {
   const [route, setRoute] = useState<
-    'splash' | 'welcome' | 'login' | 'register' | 'designSystem'
+    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'designSystem'
   >('splash');
+  const [role, setRole] = useState<AppRole>('Adult Learner');
+  const routeRef = useRef(route);
+
+  useEffect(() => {
+    routeRef.current = route;
+  }, [route]);
+
+  useEffect(() => {
+    if (!supabase) return;
+
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        void getRole(session.user.id).then((authenticatedRole) => {
+          setRole(authenticatedRole);
+          setRoute('authenticated');
+        });
+      } else if (routeRef.current !== 'splash') {
+        setRoute('welcome');
+      }
+    });
+
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const finishSplash = async () => {
+    if (!supabase) {
+      setRoute('welcome');
+      return;
+    }
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.user) {
+      setRole(await getRole(data.session.user.id));
+      setRoute('authenticated');
+    } else {
+      setRoute('welcome');
+    }
+  };
 
   if (route === 'splash') {
     return (
       <>
-        <SplashScreen onFinish={() => setRoute('welcome')} />
+        <SplashScreen onFinish={finishSplash} />
         <StatusBar style="light" />
       </>
     );
@@ -36,7 +76,14 @@ export default function App() {
   if (route === 'login') {
     return (
       <>
-        <LoginScreen onBack={() => setRoute('welcome')} onRegister={() => setRoute('register')} />
+        <LoginScreen
+          onAuthenticated={(authenticatedRole) => {
+            setRole(authenticatedRole);
+            setRoute('authenticated');
+          }}
+          onBack={() => setRoute('welcome')}
+          onRegister={() => setRoute('register')}
+        />
         <StatusBar style="dark" />
       </>
     );
@@ -46,6 +93,21 @@ export default function App() {
     return (
       <>
         <RegisterScreen onBack={() => setRoute('welcome')} onLogin={() => setRoute('login')} />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
+
+  if (route === 'authenticated') {
+    return (
+      <>
+        <AuthenticatedScreen
+          role={role}
+          onLogout={async () => {
+            await logoutUser();
+            setRoute('welcome');
+          }}
+        />
         <StatusBar style="dark" />
       </>
     );

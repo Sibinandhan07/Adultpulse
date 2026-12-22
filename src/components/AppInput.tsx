@@ -1,44 +1,63 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
 type AppInputProps = TextInputProps & {
   label: string;
   helperText?: string;
   errorText?: string;
+  passwordToggle?: boolean;
 };
 
 export function AppInput({
   label,
   helperText,
   errorText,
+  passwordToggle = false,
   onFocus,
   onBlur,
+  secureTextEntry,
   ...textInputProps
 }: AppInputProps) {
   const [focused, setFocused] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const isPasswordField = passwordToggle || secureTextEntry;
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        {...textInputProps}
-        accessibilityLabel={label}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        placeholderTextColor={colors.slate500}
-        style={[
-          styles.input,
-          focused && styles.focused,
-          Boolean(errorText) && styles.invalid,
-        ]}
-      />
+      <View>
+        <TextInput
+          {...textInputProps}
+          accessibilityLabel={label}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          placeholderTextColor={colors.slate500}
+          secureTextEntry={isPasswordField ? !passwordVisible : secureTextEntry}
+          style={[
+            styles.input,
+            passwordToggle && styles.inputWithToggle,
+            focused && styles.focused,
+            Boolean(errorText) && styles.invalid,
+          ]}
+        />
+        {passwordToggle ? (
+          <Pressable
+            accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
+            accessibilityRole="button"
+            onPress={() => setPasswordVisible((visible) => !visible)}
+            style={styles.toggle}
+          >
+            <Text style={styles.toggleText}>{passwordVisible ? 'Hide' : 'Show'}</Text>
+          </Pressable>
+        ) : null}
+      </View>
       {Boolean(errorText) ? (
         <Text accessibilityLiveRegion="polite" style={styles.error}>
           {errorText}
@@ -67,6 +86,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     color: colors.navy950,
     fontSize: typography.body.fontSize,
+  },
+  inputWithToggle: {
+    paddingRight: 64,
+  },
+  toggle: {
+    position: 'absolute',
+    right: spacing.md,
+    top: 16,
+  },
+  toggleText: {
+    ...typography.caption,
+    color: colors.navy800,
   },
   focused: {
     borderColor: colors.cyan500,
