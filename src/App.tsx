@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, SafeAreaView, StyleSheet, Text } from 'react-native';
 import { AuthenticatedScreen } from './screens/AuthenticatedScreen';
-import { DesignSystemScreen } from './screens/DesignSystemScreen';
 import { LoginScreen } from './screens/LoginScreen';
 import { LearnersScreen } from './screens/LearnersScreen';
 import { LearningCentresScreen } from './screens/LearningCentresScreen';
@@ -22,9 +22,44 @@ import { TrainersScreen } from './screens/TrainersScreen';
 import { AppRole, getRole, logoutUser } from './services/auth';
 import { supabase } from './services/supabase';
 
+function UnauthorizedScreen({ onBack }: { onBack: () => void }) {
+  return (
+    <SafeAreaView style={unauthorizedStyles.safeArea}>
+      <Text style={unauthorizedStyles.title}>Access restricted</Text>
+      <Text style={unauthorizedStyles.message}>
+        This area is not available for your current role.
+      </Text>
+      <Pressable accessibilityRole="button" onPress={onBack} style={unauthorizedStyles.button}>
+        <Text style={unauthorizedStyles.buttonText}>Return to dashboard</Text>
+      </Pressable>
+    </SafeAreaView>
+  );
+}
+
+const unauthorizedStyles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F7F9FC',
+    paddingHorizontal: 24,
+  },
+  title: { color: '#071B33', fontSize: 24, fontWeight: '700' },
+  message: { color: '#64748B', fontSize: 16, textAlign: 'center', marginVertical: 16 },
+  button: {
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: '#18C3D8',
+    paddingHorizontal: 24,
+  },
+  buttonText: { color: '#071B33', fontWeight: '700' },
+});
+
 export default function App() {
   const [route, setRoute] = useState<
-    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'reportExport' | 'learnerProfile' | 'designSystem'
+    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'reportExport' | 'learnerProfile'
   >('splash');
   const [role, setRole] = useState<AppRole>('Adult Learner');
   const routeRef = useRef(route);
@@ -38,10 +73,12 @@ export default function App() {
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        void getRole(session.user.id).then((authenticatedRole) => {
-          setRole(authenticatedRole);
-          setRoute('authenticated');
-        });
+        void getRole(session.user.id)
+          .then((authenticatedRole) => {
+            setRole(authenticatedRole);
+            setRoute('authenticated');
+          })
+          .catch(() => setRoute('welcome'));
       } else if (routeRef.current !== 'splash') {
         setRoute('welcome');
       }
@@ -50,19 +87,23 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const finishSplash = async () => {
+  const finishSplash = useCallback(async () => {
     if (!supabase) {
       setRoute('welcome');
       return;
     }
-    const { data } = await supabase.auth.getSession();
-    if (data.session?.user) {
-      setRole(await getRole(data.session.user.id));
-      setRoute('authenticated');
-    } else {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        setRole(await getRole(data.session.user.id));
+        setRoute('authenticated');
+      } else {
+        setRoute('welcome');
+      }
+    } catch {
       setRoute('welcome');
     }
-  };
+  }, []);
 
   if (route === 'splash') {
     return (
@@ -139,7 +180,9 @@ export default function App() {
   }
 
   if (route === 'learners') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <LearnersScreen onBack={() => setRoute('authenticated')} />
@@ -149,7 +192,9 @@ export default function App() {
   }
 
   if (route === 'trainers') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <TrainersScreen onBack={() => setRoute('authenticated')} />
@@ -159,7 +204,9 @@ export default function App() {
   }
 
   if (route === 'centres') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <LearningCentresScreen onBack={() => setRoute('authenticated')} />
@@ -169,7 +216,9 @@ export default function App() {
   }
 
   if (route === 'attendance') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <AttendanceScreen onBack={() => setRoute('authenticated')} />
@@ -179,7 +228,9 @@ export default function App() {
   }
 
   if (route === 'attendanceHistory') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <AttendanceHistoryScreen onBack={() => setRoute('authenticated')} />
@@ -189,7 +240,9 @@ export default function App() {
   }
 
   if (route === 'assessments') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <AssessmentsScreen onBack={() => setRoute('authenticated')} />
@@ -235,7 +288,9 @@ export default function App() {
   }
 
   if (route === 'reports') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <ReportsScreen
@@ -248,7 +303,9 @@ export default function App() {
   }
 
   if (route === 'reportExport') {
-    if (role === 'Adult Learner') return null;
+    if (role === 'Adult Learner') {
+      return <UnauthorizedScreen onBack={() => setRoute('authenticated')} />;
+    }
     return (
       <>
         <ReportExportScreen onBack={() => setRoute('reports')} />
@@ -268,7 +325,25 @@ export default function App() {
 
   return (
     <>
-      <DesignSystemScreen />
+      <AuthenticatedScreen
+        role={role}
+        onOpenLearners={() => setRoute('learners')}
+        onOpenTrainers={() => setRoute('trainers')}
+        onOpenCentres={() => setRoute('centres')}
+        onOpenAttendance={() => setRoute('attendance')}
+        onOpenAttendanceHistory={() => setRoute('attendanceHistory')}
+        onOpenAssessments={() => setRoute('assessments')}
+        onOpenProgress={() => setRoute('progress')}
+        onOpenActivities={() => setRoute('activities')}
+        onOpenGoals={() => setRoute('goals')}
+        onOpenNotifications={() => setRoute('notifications')}
+        onOpenReports={() => setRoute('reports')}
+        onOpenProfile={() => setRoute('learnerProfile')}
+        onLogout={async () => {
+          await logoutUser();
+          setRoute('welcome');
+        }}
+      />
       <StatusBar style="dark" />
     </>
   );

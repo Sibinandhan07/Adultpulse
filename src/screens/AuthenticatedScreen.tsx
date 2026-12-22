@@ -34,7 +34,20 @@ type AuthenticatedScreenProps = {
   onOpenProfile: () => void;
 };
 
-const navigationItems = ['Learners', 'Trainers', 'Learning Centres', 'Attendance', 'Attendance History', 'Assessments', 'Progress', 'Activities', 'Goals', 'Notifications', 'Courses', 'Reports', 'Profile'];
+const navigationItems = [
+  'Learners',
+  'Trainers',
+  'Learning Centres',
+  'Attendance',
+  'Attendance History',
+  'Assessments',
+  'Progress',
+  'Activities',
+  'Goals',
+  'Notifications',
+  'Reports',
+  'Profile',
+];
 
 export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres, onOpenAttendance, onOpenAttendanceHistory, onOpenAssessments, onOpenProgress, onOpenActivities, onOpenGoals, onOpenNotifications, onOpenReports, onOpenProfile }: AuthenticatedScreenProps) {
   const { width } = useWindowDimensions();
@@ -56,9 +69,9 @@ export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrai
 
   const visibleNavigation =
     role === 'Adult Learner'
-      ? ['Progress', 'Courses', 'Profile']
+      ? ['Progress', 'Activities', 'Goals', 'Notifications', 'Profile']
       : role === 'Trainer'
-        ? ['Learners', 'Trainers', 'Learning Centres', 'Attendance', 'Progress', 'Courses', 'Profile']
+        ? ['Learners', 'Learning Centres', 'Attendance', 'Attendance History', 'Assessments', 'Progress', 'Activities', 'Goals', 'Notifications', 'Reports', 'Profile']
         : navigationItems;
 
   const compact = width < 380;
