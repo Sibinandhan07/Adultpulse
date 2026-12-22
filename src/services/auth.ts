@@ -14,12 +14,15 @@ const roleLabels: Record<string, AppRole> = {
 
 export async function getRole(userId: string): Promise<AppRole> {
   if (!supabase) return 'Adult Learner';
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('profiles')
     .select('role')
     .eq('id', userId)
     .maybeSingle();
 
+  if (error) {
+    throw new Error(`Unable to load account role: ${error.message}`);
+  }
   const profileRole = data?.role as string | undefined;
   if (profileRole && roleLabels[profileRole]) return roleLabels[profileRole];
   return 'Adult Learner';
@@ -36,7 +39,15 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
     });
     if (error) return { status: 'error', message: error.message };
     if (!data.user) return { status: 'error', message: 'Unable to start a session.' };
-    return { status: 'success', role: await getRole(data.user.id) };
+    try {
+      return { status: 'success', role: await getRole(data.user.id) };
+    } catch (error) {
+      await supabase.auth.signOut();
+      return {
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Unable to load account role.',
+      };
+    }
   } catch (error) {
     return {
       status: 'error',
