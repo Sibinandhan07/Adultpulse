@@ -24,43 +24,52 @@ export async function registerUser(input: RegistrationInput): Promise<Registrati
   }
 
   const email = input.email.trim().toLowerCase();
-  const { data: availableData, error: availabilityError } = await supabase.rpc(
-    'is_email_available',
-    { requested_email: email },
-  );
+  try {
+    const { data: availableData, error: availabilityError } = await supabase.rpc(
+      'is_email_available',
+      { requested_email: email },
+    );
 
-  if (availabilityError) {
-    return { status: 'error', message: availabilityError.message };
-  }
-  if (availableData === false) {
-    return { status: 'duplicate' };
-  }
-
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password: input.password,
-    options: {
-      data: {
-        full_name: input.fullName.trim(),
-        phone: input.phone.trim(),
-        role: 'adult_learner',
-      },
-    },
-  });
-
-  if (error) {
-    if (/already|registered|exists/i.test(error.message)) {
+    if (availabilityError) {
+      const rpcMissing =
+        availabilityError.code === 'PGRST202' ||
+        /could not find|not found|does not exist/i.test(availabilityError.message);
+      if (!rpcMissing) return { status: 'error', message: availabilityError.message };
+    } else if (availableData === false) {
       return { status: 'duplicate' };
     }
-    return { status: 'error', message: error.message };
-  }
 
-  if (data.user?.identities && data.user.identities.length === 0) {
-    return { status: 'duplicate' };
-  }
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: input.password,
+      options: {
+        data: {
+          full_name: input.fullName.trim(),
+          phone: input.phone.trim(),
+          role: 'adult_learner',
+        },
+      },
+    });
 
-  return {
-    status: 'success',
-    needsEmailConfirmation: !data.session,
-  };
+    if (error) {
+      if (/already|registered|exists/i.test(error.message)) {
+        return { status: 'duplicate' };
+      }
+      return { status: 'error', message: error.message };
+    }
+
+    if (data.user?.identities && data.user.identities.length === 0) {
+      return { status: 'duplicate' };
+    }
+
+    return {
+      status: 'success',
+      needsEmailConfirmation: !data.session,
+    };
+  } catch (error) {
+    return {
+      status: 'error',
+      message: error instanceof Error ? error.message : 'Unable to connect to Supabase.',
+    };
+  }
 }

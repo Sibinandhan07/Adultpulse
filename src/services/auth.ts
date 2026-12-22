@@ -29,27 +29,43 @@ export async function loginUser(email: string, password: string): Promise<AuthRe
   if (!isSupabaseConfigured || !supabase) {
     return { status: 'error', message: 'Supabase is not configured.' };
   }
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email.trim().toLowerCase(),
-    password,
-  });
-  if (error) return { status: 'error', message: error.message };
-  if (!data.user) return { status: 'error', message: 'Unable to start a session.' };
-
-  return { status: 'success', role: await getRole(data.user.id) };
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) return { status: 'error', message: error.message };
+    if (!data.user) return { status: 'error', message: 'Unable to start a session.' };
+    return { status: 'success', role: await getRole(data.user.id) };
+  } catch (error) {
+    return {
+      status: 'error',
+      message: error instanceof Error ? error.message : 'Unable to connect to Supabase.',
+    };
+  }
 }
 
 export async function requestPasswordReset(email: string) {
   if (!isSupabaseConfigured || !supabase) {
     return { status: 'error' as const, message: 'Supabase is not configured.' };
   }
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
-  if (error) return { status: 'error' as const, message: error.message };
-  return { status: 'success' as const };
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
+    if (error) return { status: 'error' as const, message: error.message };
+    return { status: 'success' as const };
+  } catch (error) {
+    return {
+      status: 'error' as const,
+      message: error instanceof Error ? error.message : 'Unable to connect to Supabase.',
+    };
+  }
 }
 
 export async function logoutUser() {
   if (!supabase) return;
-  await supabase.auth.signOut();
+  try {
+    await supabase.auth.signOut();
+  } catch {
+    // The caller routes to the signed-out state; session storage is handled by Supabase.
+  }
 }

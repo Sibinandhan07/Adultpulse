@@ -42,8 +42,10 @@ AdultPulse is an Expo/React Native adult-literacy learning management applicatio
 
    ```text
    EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-publishable-or-anon-key
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
    ```
+
+   Legacy projects may instead set `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 
    Never place a Supabase service-role key or other secret in `EXPO_PUBLIC_*` variables or frontend source.
 
