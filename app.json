@@ -3,6 +3,7 @@
     "name": "AdultPulse",
     "slug": "adultpulse",
     "version": "1.0.0",
+    "description": "Adult literacy learning management for learners and trainers.",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -13,9 +14,11 @@
       "backgroundColor": "#071B33"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.adultpulse.app"
     },
     "android": {
+      "package": "com.adultpulse.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"

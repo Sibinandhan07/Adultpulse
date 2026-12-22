@@ -34,7 +34,7 @@ export function ReportsScreen({ onBack, onOpenExport }: ReportsScreenProps) {
   const [month, setMonth] = useState('');
   const [report, setReport] = useState<ReportData>(emptyReport);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     void listLearners().then((result) => {
@@ -85,14 +85,31 @@ export function ReportsScreen({ onBack, onOpenExport }: ReportsScreenProps) {
         <AppButton label="Generate & export report" onPress={onOpenExport} />
 
         <Text style={styles.fieldLabel}>Date (YYYY-MM-DD)</Text>
-        <TextInput style={styles.input} value={date} onChangeText={setDate} />
+        <TextInput
+          style={styles.input}
+          value={date}
+          onChangeText={(value) => {
+            setLoading(true);
+            setDate(value);
+          }}
+        />
         <Text style={styles.fieldLabel}>Month (YYYY-MM)</Text>
-        <TextInput style={styles.input} value={month} onChangeText={setMonth} />
+        <TextInput
+          style={styles.input}
+          value={month}
+          onChangeText={(value) => {
+            setLoading(true);
+            setMonth(value);
+          }}
+        />
 
         <Text style={styles.fieldLabel}>Learner</Text>
         <ScrollView horizontal contentContainerStyle={styles.filters} showsHorizontalScrollIndicator={false}>
           <Pressable
-            onPress={() => setLearnerId('')}
+            onPress={() => {
+              setLoading(true);
+              setLearnerId('');
+            }}
             style={[styles.filter, !learnerId && styles.filterSelected]}
           >
             <Text style={styles.filterText}>All learners</Text>
@@ -100,7 +117,10 @@ export function ReportsScreen({ onBack, onOpenExport }: ReportsScreenProps) {
           {learners.map((learner) => (
             <Pressable
               key={learner.id}
-              onPress={() => setLearnerId(learner.id)}
+              onPress={() => {
+                setLoading(true);
+                setLearnerId(learner.id);
+              }}
               style={[styles.filter, learnerId === learner.id && styles.filterSelected]}
             >
               <Text style={styles.filterText}>{learner.full_name}</Text>

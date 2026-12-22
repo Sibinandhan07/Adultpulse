@@ -15,6 +15,7 @@ import { NotificationsScreen } from './screens/NotificationsScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { ReportExportScreen } from './screens/ReportExportScreen';
 import { LearnerProfileScreen } from './screens/LearnerProfileScreen';
+import { ConnectivityBanner } from './components/ConnectivityBanner';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -24,15 +25,18 @@ import { supabase } from './services/supabase';
 
 function UnauthorizedScreen({ onBack }: { onBack: () => void }) {
   return (
-    <SafeAreaView style={unauthorizedStyles.safeArea}>
-      <Text style={unauthorizedStyles.title}>Access restricted</Text>
-      <Text style={unauthorizedStyles.message}>
-        This area is not available for your current role.
-      </Text>
-      <Pressable accessibilityRole="button" onPress={onBack} style={unauthorizedStyles.button}>
-        <Text style={unauthorizedStyles.buttonText}>Return to dashboard</Text>
-      </Pressable>
-    </SafeAreaView>
+    <>
+      <ConnectivityBanner />
+      <SafeAreaView style={unauthorizedStyles.safeArea}>
+        <Text style={unauthorizedStyles.title}>Access restricted</Text>
+        <Text style={unauthorizedStyles.message}>
+          This area is not available for your current role.
+        </Text>
+        <Pressable accessibilityRole="button" onPress={onBack} style={unauthorizedStyles.button}>
+          <Text style={unauthorizedStyles.buttonText}>Return to dashboard</Text>
+        </Pressable>
+      </SafeAreaView>
+    </>
   );
 }
 
@@ -155,6 +159,7 @@ export default function App() {
   if (route === 'authenticated') {
     return (
       <>
+        <ConnectivityBanner />
         <AuthenticatedScreen
           role={role}
           onOpenLearners={() => setRoute('learners')}
