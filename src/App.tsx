@@ -9,6 +9,7 @@ import { AttendanceScreen } from './screens/AttendanceScreen';
 import { AttendanceHistoryScreen } from './screens/AttendanceHistoryScreen';
 import { AssessmentsScreen } from './screens/AssessmentsScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
+import { ActivitiesScreen } from './screens/ActivitiesScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -18,7 +19,7 @@ import { supabase } from './services/supabase';
 
 export default function App() {
   const [route, setRoute] = useState<
-    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'designSystem'
+    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'designSystem'
   >('splash');
   const [role, setRole] = useState<AppRole>('Adult Learner');
   const routeRef = useRef(route);
@@ -117,6 +118,7 @@ export default function App() {
           onOpenAttendanceHistory={() => setRoute('attendanceHistory')}
           onOpenAssessments={() => setRoute('assessments')}
           onOpenProgress={() => setRoute('progress')}
+          onOpenActivities={() => setRoute('activities')}
           onLogout={async () => {
             await logoutUser();
             setRoute('welcome');
@@ -191,6 +193,15 @@ export default function App() {
     return (
       <>
         <ProgressScreen onBack={() => setRoute('authenticated')} />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
+
+  if (route === 'activities') {
+    return (
+      <>
+        <ActivitiesScreen onBack={() => setRoute('authenticated')} />
         <StatusBar style="dark" />
       </>
     );
