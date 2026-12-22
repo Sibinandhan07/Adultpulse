@@ -14,6 +14,7 @@ import { GoalsScreen } from './screens/GoalsScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { ReportExportScreen } from './screens/ReportExportScreen';
+import { LearnerProfileScreen } from './screens/LearnerProfileScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -23,7 +24,7 @@ import { supabase } from './services/supabase';
 
 export default function App() {
   const [route, setRoute] = useState<
-    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'reportExport' | 'designSystem'
+    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'reportExport' | 'learnerProfile' | 'designSystem'
   >('splash');
   const [role, setRole] = useState<AppRole>('Adult Learner');
   const routeRef = useRef(route);
@@ -126,6 +127,7 @@ export default function App() {
           onOpenGoals={() => setRoute('goals')}
           onOpenNotifications={() => setRoute('notifications')}
           onOpenReports={() => setRoute('reports')}
+          onOpenProfile={() => setRoute('learnerProfile')}
           onLogout={async () => {
             await logoutUser();
             setRoute('welcome');
@@ -250,6 +252,15 @@ export default function App() {
     return (
       <>
         <ReportExportScreen onBack={() => setRoute('reports')} />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
+
+  if (route === 'learnerProfile') {
+    return (
+      <>
+        <LearnerProfileScreen role={role} onBack={() => setRoute('authenticated')} />
         <StatusBar style="dark" />
       </>
     );

@@ -20,7 +20,7 @@ export type LearnerInput = {
   full_name: string;
   email: string;
   phone: string;
-  learning_centre_id: number;
+  learning_centre_id: number | null;
   status: 'active' | 'inactive';
 };
 
