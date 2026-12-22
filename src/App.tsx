@@ -20,7 +20,7 @@ import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { TrainersScreen } from './screens/TrainersScreen';
-import { AppRole, getRole, logoutUser } from './services/auth';
+import { AppRole, getRoleSafely, logoutUser } from './services/auth';
 import { supabase } from './services/supabase';
 
 function UnauthorizedScreen({ onBack }: { onBack: () => void }) {
@@ -66,6 +66,7 @@ export default function App() {
     'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'reportExport' | 'learnerProfile'
   >('splash');
   const [role, setRole] = useState<AppRole>('Adult Learner');
+  const [profileError, setProfileError] = useState('');
   const routeRef = useRef(route);
 
   useEffect(() => {
@@ -77,12 +78,12 @@ export default function App() {
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        void getRole(session.user.id)
-          .then((authenticatedRole) => {
-            setRole(authenticatedRole);
+        void getRoleSafely(session.user.id)
+          .then((roleResult) => {
+            setRole(roleResult.role);
+            setProfileError(roleResult.error ?? '');
             setRoute('authenticated');
-          })
-          .catch(() => setRoute('welcome'));
+          });
       } else if (routeRef.current !== 'splash') {
         setRoute('welcome');
       }
@@ -99,7 +100,9 @@ export default function App() {
     try {
       const { data } = await supabase.auth.getSession();
       if (data.session?.user) {
-        setRole(await getRole(data.session.user.id));
+        const roleResult = await getRoleSafely(data.session.user.id);
+        setRole(roleResult.role);
+        setProfileError(roleResult.error ?? '');
         setRoute('authenticated');
       } else {
         setRoute('welcome');
@@ -135,8 +138,9 @@ export default function App() {
     return (
       <>
         <LoginScreen
-          onAuthenticated={(authenticatedRole) => {
+          onAuthenticated={(authenticatedRole, authProfileError) => {
             setRole(authenticatedRole);
+            setProfileError(authProfileError ?? '');
             setRoute('authenticated');
           }}
           onBack={() => setRoute('welcome')}
@@ -162,6 +166,7 @@ export default function App() {
         <ConnectivityBanner />
         <AuthenticatedScreen
           role={role}
+          profileError={profileError}
           onOpenLearners={() => setRoute('learners')}
           onOpenTrainers={() => setRoute('trainers')}
           onOpenCentres={() => setRoute('centres')}
@@ -332,6 +337,7 @@ export default function App() {
     <>
       <AuthenticatedScreen
         role={role}
+        profileError={profileError}
         onOpenLearners={() => setRoute('learners')}
         onOpenTrainers={() => setRoute('trainers')}
         onOpenCentres={() => setRoute('centres')}

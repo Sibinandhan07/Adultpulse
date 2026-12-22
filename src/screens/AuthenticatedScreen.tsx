@@ -19,6 +19,7 @@ import { colors, radii, spacing, typography } from '../theme/tokens';
 
 type AuthenticatedScreenProps = {
   role: AppRole;
+  profileError?: string;
   onLogout: () => void;
   onOpenLearners: () => void;
   onOpenTrainers: () => void;
@@ -49,7 +50,7 @@ const navigationItems = [
   'Profile',
 ];
 
-export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres, onOpenAttendance, onOpenAttendanceHistory, onOpenAssessments, onOpenProgress, onOpenActivities, onOpenGoals, onOpenNotifications, onOpenReports, onOpenProfile }: AuthenticatedScreenProps) {
+export function AuthenticatedScreen({ role, profileError, onLogout, onOpenLearners, onOpenTrainers, onOpenCentres, onOpenAttendance, onOpenAttendanceHistory, onOpenAssessments, onOpenProgress, onOpenActivities, onOpenGoals, onOpenNotifications, onOpenReports, onOpenProfile }: AuthenticatedScreenProps) {
   const { width } = useWindowDimensions();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState('');
@@ -102,6 +103,9 @@ export function AuthenticatedScreen({ role, onLogout, onOpenLearners, onOpenTrai
         </View>
 
         {error ? <Text style={styles.dataNotice}>{error}</Text> : null}
+        {profileError ? (
+          <Text style={styles.profileError}>{profileError}</Text>
+        ) : null}
 
         <View style={[styles.metricGrid, width >= 768 && styles.metricGridWide]}>
           {metrics.map((metric) => (
@@ -197,6 +201,7 @@ const styles = StyleSheet.create({
   },
   logoutText: { ...typography.label, color: colors.navy900 },
   dataNotice: { ...typography.caption, color: colors.slate500 },
+  profileError: { ...typography.caption, color: colors.danger },
   metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   metricGridWide: {},
   metric: {

@@ -8,7 +8,7 @@ import { colors, spacing, typography } from '../theme/tokens';
 type LoginScreenProps = {
   onBack: () => void;
   onRegister: () => void;
-  onAuthenticated: (role: AppRole) => void;
+  onAuthenticated: (role: AppRole, profileError?: string) => void;
 };
 
 export function LoginScreen({
@@ -52,7 +52,7 @@ export function LoginScreen({
       setFormError(result.message);
       return;
     }
-    onAuthenticated(result.role);
+    onAuthenticated(result.role, result.profileError);
   };
 
   const handleForgotPassword = async () => {
