@@ -1,25 +1,57 @@
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { AppButton } from '../components/AppButton';
 import { colors, spacing, typography } from '../theme/tokens';
 
 type WelcomeScreenProps = {
-  onContinue: () => void;
+  onGetStarted: () => void;
+  onLogin: () => void;
+  onRegister: () => void;
 };
 
-export function WelcomeScreen({ onContinue }: WelcomeScreenProps) {
+export function WelcomeScreen({
+  onGetStarted,
+  onLogin,
+  onRegister,
+}: WelcomeScreenProps) {
+  const { width } = useWindowDimensions();
+  const horizontalPadding =
+    width < 380 ? spacing.md : width >= 768 ? spacing.xxl : spacing.lg;
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.mark} accessibilityLabel="AdultPulse">
-          <Text style={styles.markText}>AP</Text>
+      <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}>
+        <View style={styles.heroIllustration} accessibilityLabel="AdultPulse learning illustration">
+          <View style={[styles.orbit, styles.orbitLarge]} />
+          <View style={[styles.orbit, styles.orbitSmall]} />
+          <View style={styles.book}>
+            <View style={styles.bookPage} />
+            <View style={styles.bookCenter} />
+            <Text style={styles.bookText}>A</Text>
+          </View>
         </View>
         <Text style={styles.eyebrow}>WELCOME TO ADULTPULSE</Text>
-        <Text style={styles.title}>Learning that moves with you.</Text>
+        <Text style={styles.title}>Empowering every step of your learning journey.</Text>
         <Text style={styles.body}>
-          Build practical literacy skills, track your progress, and learn with confidence.
+          AdultPulse helps adult learners and trainers build practical literacy skills,
+          track progress and learn with confidence wherever they are.
         </Text>
-        <View style={styles.action}>
-          <AppButton label="Get started" onPress={onContinue} />
+        <View style={styles.actions}>
+          <AppButton label="Get Started" onPress={onGetStarted} />
+          <View style={styles.secondaryActions}>
+            <View style={styles.actionHalf}>
+              <AppButton label="Login" onPress={onLogin} variant="secondary" />
+            </View>
+            <View style={styles.actionHalf}>
+              <AppButton label="Register" onPress={onRegister} variant="secondary" />
+            </View>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -34,21 +66,56 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xxl,
   },
-  mark: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+  heroIllustration: {
+    width: 190,
+    height: 160,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.navy900,
+    alignSelf: 'center',
     marginBottom: spacing.lg,
   },
-  markText: {
+  orbit: {
+    position: 'absolute',
+    borderRadius: 999,
+    borderWidth: 3,
+  },
+  orbitLarge: {
+    width: 150,
+    height: 150,
+    borderColor: colors.cyan300,
+  },
+  orbitSmall: {
+    width: 112,
+    height: 112,
+    borderColor: colors.navy800,
+  },
+  book: {
+    width: 92,
+    height: 66,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: colors.navy900,
+  },
+  bookPage: {
+    position: 'absolute',
+    width: 82,
+    height: 56,
+    borderRadius: 8,
+    backgroundColor: colors.white,
+  },
+  bookCenter: {
+    width: 2,
+    height: 56,
+    backgroundColor: colors.cyan500,
+  },
+  bookText: {
+    position: 'absolute',
     color: colors.cyan300,
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '800',
   },
   eyebrow: {
@@ -66,7 +133,15 @@ const styles = StyleSheet.create({
     color: colors.slate500,
     marginTop: spacing.md,
   },
-  action: {
+  actions: {
+    gap: spacing.sm,
     marginTop: spacing.xl,
+  },
+  secondaryActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  actionHalf: {
+    flex: 1,
   },
 });
