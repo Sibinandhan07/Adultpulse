@@ -20,11 +20,12 @@ import { colors, radii, spacing, typography } from '../theme/tokens';
 type AuthenticatedScreenProps = {
   role: AppRole;
   onLogout: () => void;
+  onOpenLearners: () => void;
 };
 
 const navigationItems = ['Learners', 'Attendance', 'Progress', 'Courses', 'Reports', 'Profile'];
 
-export function AuthenticatedScreen({ role, onLogout }: AuthenticatedScreenProps) {
+export function AuthenticatedScreen({ role, onLogout, onOpenLearners }: AuthenticatedScreenProps) {
   const { width } = useWindowDimensions();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState('');
@@ -100,7 +101,7 @@ export function AuthenticatedScreen({ role, onLogout }: AuthenticatedScreenProps
               <Pressable
                 accessibilityRole="button"
                 key={item}
-                onPress={() => setSelected(item)}
+                onPress={() => item === 'Learners' ? onOpenLearners() : setSelected(item)}
                 style={styles.navigationCard}
               >
                 <Text style={styles.navigationTitle}>{item}</Text>
