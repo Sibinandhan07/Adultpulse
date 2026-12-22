@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import { Learner, listLearners } from '../services/learners';
 import { getReports, ReportData } from '../services/reports';
+import { AppButton } from '../components/AppButton';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
-type ReportsScreenProps = { onBack: () => void };
+type ReportsScreenProps = { onBack: () => void; onOpenExport: () => void };
 
 const emptyReport: ReportData = {
   totalLearners: 0,
@@ -26,7 +27,7 @@ const emptyReport: ReportData = {
   centrePerformance: [],
 };
 
-export function ReportsScreen({ onBack }: ReportsScreenProps) {
+export function ReportsScreen({ onBack, onOpenExport }: ReportsScreenProps) {
   const [learners, setLearners] = useState<Learner[]>([]);
   const [learnerId, setLearnerId] = useState('');
   const [date, setDate] = useState('');
@@ -80,6 +81,8 @@ export function ReportsScreen({ onBack }: ReportsScreenProps) {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {loading ? <Text style={styles.loading}>Calculating reports...</Text> : null}
+
+        <AppButton label="Generate & export report" onPress={onOpenExport} />
 
         <Text style={styles.fieldLabel}>Date (YYYY-MM-DD)</Text>
         <TextInput style={styles.input} value={date} onChangeText={setDate} />

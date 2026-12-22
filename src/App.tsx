@@ -13,6 +13,7 @@ import { ActivitiesScreen } from './screens/ActivitiesScreen';
 import { GoalsScreen } from './screens/GoalsScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
+import { ReportExportScreen } from './screens/ReportExportScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { SplashScreen } from './screens/SplashScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -22,7 +23,7 @@ import { supabase } from './services/supabase';
 
 export default function App() {
   const [route, setRoute] = useState<
-    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'designSystem'
+    'splash' | 'welcome' | 'login' | 'register' | 'authenticated' | 'learners' | 'trainers' | 'centres' | 'attendance' | 'attendanceHistory' | 'assessments' | 'progress' | 'activities' | 'goals' | 'notifications' | 'reports' | 'reportExport' | 'designSystem'
   >('splash');
   const [role, setRole] = useState<AppRole>('Adult Learner');
   const routeRef = useRef(route);
@@ -235,7 +236,20 @@ export default function App() {
     if (role === 'Adult Learner') return null;
     return (
       <>
-        <ReportsScreen onBack={() => setRoute('authenticated')} />
+        <ReportsScreen
+          onBack={() => setRoute('authenticated')}
+          onOpenExport={() => setRoute('reportExport')}
+        />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
+
+  if (route === 'reportExport') {
+    if (role === 'Adult Learner') return null;
+    return (
+      <>
+        <ReportExportScreen onBack={() => setRoute('reports')} />
         <StatusBar style="dark" />
       </>
     );
