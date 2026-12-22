@@ -15,12 +15,6 @@ export type RegistrationResult =
   | { status: 'duplicate' }
   | { status: 'error'; message: string };
 
-const roleValues: Record<UserRole, string> = {
-  Administrator: 'administrator',
-  Trainer: 'trainer',
-  'Adult Learner': 'adult_learner',
-};
-
 export async function registerUser(input: RegistrationInput): Promise<RegistrationResult> {
   if (!isSupabaseConfigured || !supabase) {
     return {
@@ -49,7 +43,7 @@ export async function registerUser(input: RegistrationInput): Promise<Registrati
       data: {
         full_name: input.fullName.trim(),
         phone: input.phone.trim(),
-        role: roleValues[input.role],
+        role: 'adult_learner',
       },
     },
   });

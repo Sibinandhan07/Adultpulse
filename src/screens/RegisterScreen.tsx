@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -9,7 +8,7 @@ import {
 } from 'react-native';
 import { AppButton } from '../components/AppButton';
 import { AppInput } from '../components/AppInput';
-import { registerUser, UserRole } from '../services/registration';
+import { registerUser } from '../services/registration';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
 type RegisterScreenProps = {
@@ -18,10 +17,8 @@ type RegisterScreenProps = {
 };
 
 type FieldErrors = Partial<
-  Record<'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword' | 'role', string>
+  Record<'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword', string>
 >;
-
-const roles: UserRole[] = ['Administrator', 'Trainer', 'Adult Learner'];
 
 export function RegisterScreen({ onBack, onLogin }: RegisterScreenProps) {
   const [fullName, setFullName] = useState('');
@@ -29,7 +26,6 @@ export function RegisterScreen({ onBack, onLogin }: RegisterScreenProps) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('Adult Learner');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -55,8 +51,6 @@ export function RegisterScreen({ onBack, onLogin }: RegisterScreenProps) {
     } else if (password !== confirmPassword) {
       nextErrors.confirmPassword = 'Passwords do not match.';
     }
-    if (!roles.includes(role)) nextErrors.role = 'Select a user role.';
-
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -72,7 +66,7 @@ export function RegisterScreen({ onBack, onLogin }: RegisterScreenProps) {
       email,
       phone,
       password,
-      role,
+      role: 'Adult Learner',
     });
     setSubmitting(false);
 
@@ -166,32 +160,6 @@ export function RegisterScreen({ onBack, onLogin }: RegisterScreenProps) {
             value={confirmPassword}
           />
 
-          <View>
-            <Text style={styles.roleLabel}>User role</Text>
-            <View style={styles.roles}>
-              {roles.map((option) => {
-                const selected = role === option;
-                return (
-                  <Pressable
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: selected }}
-                    key={option}
-                    onPress={() => {
-                      setRole(option);
-                      setErrors((current) => ({ ...current, role: undefined }));
-                    }}
-                    style={[styles.roleOption, selected && styles.roleOptionSelected]}
-                  >
-                    <Text style={[styles.roleText, selected && styles.roleTextSelected]}>
-                      {option}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {errors.role ? <Text style={styles.fieldError}>{errors.role}</Text> : null}
-          </View>
-
           <AppButton
             disabled={submitting}
             label={submitting ? 'Creating account...' : 'Register'}
@@ -220,21 +188,6 @@ const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.navy950 },
   subtitle: { ...typography.body, color: colors.slate500, marginTop: spacing.sm },
   form: { gap: spacing.md, marginTop: spacing.lg },
-  roleLabel: { ...typography.label, color: colors.navy900, marginBottom: spacing.sm },
-  roles: { gap: spacing.sm },
-  roleOption: {
-    minHeight: 48,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.slate300,
-    borderRadius: radii.md,
-    backgroundColor: colors.white,
-    paddingHorizontal: spacing.md,
-  },
-  roleOptionSelected: { borderColor: colors.cyan500, backgroundColor: colors.cyan100 },
-  roleText: { ...typography.label, color: colors.slate700 },
-  roleTextSelected: { color: colors.navy950 },
-  fieldError: { ...typography.caption, color: colors.danger, marginTop: spacing.sm },
   formError: {
     ...typography.label,
     color: colors.danger,

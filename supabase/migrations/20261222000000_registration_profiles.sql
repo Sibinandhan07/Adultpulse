@@ -24,31 +24,40 @@ on public.profiles for all
 using (false)
 with check (false);
 
+create policy "Administrators can manage profiles"
+on public.profiles for all
+to authenticated
+using (
+  exists (
+    select 1
+    from public.profiles admin_profile
+    where admin_profile.id = auth.uid()
+      and admin_profile.role = 'administrator'
+  )
+)
+with check (
+  exists (
+    select 1
+    from public.profiles admin_profile
+    where admin_profile.id = auth.uid()
+      and admin_profile.role = 'administrator'
+  )
+);
+
 create or replace function public.handle_new_adultpulse_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare
-  requested_role public.adultpulse_role;
 begin
-  begin
-    requested_role := coalesce(
-      (new.raw_user_meta_data->>'role')::public.adultpulse_role,
-      'adult_learner'
-    );
-  exception when invalid_text_representation then
-    requested_role := 'adult_learner';
-  end;
-
   insert into public.profiles (id, full_name, email, phone, role)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'full_name', ''),
     lower(new.email),
     coalesce(new.raw_user_meta_data->>'phone', ''),
-    requested_role
+    'adult_learner'
   );
   return new;
 end;
